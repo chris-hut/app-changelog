@@ -1,7 +1,7 @@
 {
   "name": "@chris-hut/app-changelog",
-  "version": "0.1.0",
-  "description": "Shared built-in changelog engine, React UI components, and CLI for personal web apps.",
+  "version": "0.2.0",
+  "description": "Shared headless built-in changelog engine, React hooks, and CLI for personal web apps.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -16,8 +16,7 @@
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
-    },
-    "./styles.css": "./dist/styles.css"
+    }
   },
   "bin": {
     "app-changelog": "./dist/cli.js"
@@ -27,7 +26,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/react/styles.css dist/styles.css && chmod +x dist/cli.js",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts"
   },
