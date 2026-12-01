@@ -191,3 +191,10 @@ test('validates config and entries strictly', () => {
   const bad = validateEntry({ id: 'bad', releasedAt: 'not-a-date', features: ['unknown'], kind: 'oops' }, known);
   assert.ok(bad.errors.length >= 4);
 });
+
+test('exports resolve under CJS require condition (tsx default)', async () => {
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  assert.ok(require.resolve('@chris-hut/app-changelog').endsWith('dist/index.js'));
+  assert.ok(require.resolve('@chris-hut/app-changelog/react').endsWith('dist/react/index.js'));
+});
