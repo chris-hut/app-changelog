@@ -6,14 +6,14 @@
 <!-- BEGIN shared-workflow -->
 ## Shared workflow (personal projects)
 
-This block is copied from the master at `~/workspace/personal/AGENTS.md`. Edit the master and sync it; don't edit this block in the repo. If the master is missing, this block is the canonical copy. Repo-specific rules live outside this block and win where the two conflict (for example, a repo that commits straight to `main` instead of opening PRs; put `Closes #<N>` in the commit message there).
+This block is copied from the master at `~/workspace/personal/AGENTS.md`. Edit the master and sync it; don't edit this block in the repo. If the master is missing, this block is the canonical copy. Repo-specific rules live outside this block. They decide the repo's checks and commands, and they win elsewhere too in sessions Chris is watching (for example, a repo that commits straight to `main` instead of opening PRs; put `Closes #<N>` in the commit message there). In agent-loop runs (`~/workspace/personal/runner/LOOP.md`), this block wins on process: claims, branches, PRs, merging and takeovers.
 
 ### Issues are the task queue
 - Work comes from GitHub Issues and PRs on this repo. PRs link to issues with `Closes #<N>`.
 - **Priority order across repos:**
-  1. **Merge or fix open PRs** (Chris asked to merge on the PR or its issue, `CONFLICTING`, labelled `status:ready`, or with a comment/review from Chris after the latest `**Agent:**` comment).
-  2. **Continue existing paused or stalled work** (your own `status:paused` or `status:in-progress` with heartbeat > 30 minutes old; another agent's `status:paused` or `status:in-progress` with heartbeat and branch > 2 hours old; or a `status:needs-user` issue that Chris replied to or relabelled `status:ready`).
-  3. **Pick up new `status:ready` issues** (not `epic`, no open PR linked, unblocked or stackable on an open blocker PR).
+  1. **Land what Chris asked for:** first PRs he asked to merge (on the PR or its issue), then PRs or issues with a comment or review from him after the latest `**Agent:**` comment (on the PR or its linked issue), including `status:needs-user` questions he answered, then PRs he labelled `status:ready`.
+  2. **Finish work in flight:** your own `status:paused` or `status:in-progress` with heartbeat > 30 minutes old; another agent's `status:paused` or `status:in-progress` with heartbeat and branch > 2 hours old; then PRs that conflict with their base but have nothing new from Chris.
+  3. **Start new work:** `status:ready` issues (not `epic`, no open PR linked, unblocked or stackable on an open blocker PR).
 - Run `~/workspace/personal/bin/agent-queue --agent <tool>` (add `--small` on Flash or OpenCode) to inspect the prioritized queue in one command instead of running manual `gh` discovery queries.
 - Status labels, one at a time:
   - `status:ready`: specified well enough to start (also used on PRs or `needs-user` issues when Chris wants an agent to pick them back up).
@@ -62,7 +62,7 @@ Every extra turn re-sends your entire conversation context, and any 5-minute pau
   - When dispatching subagents: in **Claude**, pass `model: "sonnet"` to worker subagents; in **Codex**, pass `timeout_ms: 300000` (never `10000`) to `wait_agent`; in **Antigravity**, end your turn without `schedule` timers so the subagent's reply wakes you automatically.
 
 ### Fixing open PRs (conflicts & comments)
-Any agent may fix an open PR that conflicts with its base (`mergeable` is `CONFLICTING`), is labelled `status:ready`, or has a comment/review from Chris after the latest `**Agent:**` comment, unless the PR is labelled `status:in-progress` with a heartbeat under 30 minutes old. (Chris can trigger PR follow-ups either by commenting on the PR or by adding the `status:ready` label.)
+Any agent may fix an open PR that conflicts with its base (`mergeable` is `CONFLICTING`), is labelled `status:ready`, or has a comment/review from Chris after the latest `**Agent:**` comment on the PR or its linked issue, unless the PR is labelled `status:in-progress` with a heartbeat under 30 minutes old. (Chris can trigger PR follow-ups by commenting on the PR or its issue, or by adding the `status:ready` label.) Read his comments in both places before you start, and post your `**Agent:**` update on the PR.
 1. Claim the PR itself the same way as an issue: remove `status:ready` / `status:review`, add `status:in-progress` and your `agent:*` label, post the `**Agent:**` claim comment on the PR, wait 20 seconds and re-check.
 2. In a worktree of the PR branch, merge the base branch in (`git merge origin/<base>`; never rebase or force-push a PR branch). Resolve each conflict by keeping the intent of both sides; read the linked issue if unsure. If addressing a comment from Chris, make the requested change without weakening tests.
 3. Run a full QA round again, as the repo's rules require for a new PR (tests, typecheck, build, and fresh screenshots when the conflict or changes touched UI).
@@ -104,6 +104,7 @@ When Chris describes work in conversation, turn it into issues: a title in plain
 ### Changelog entries
 In any repo that has `changelog/config.json` (`@chris-hut/app-changelog`), include one JSON entry file per PR under `changelog/entries/<YYYY-MM-DD>-<slug>.json` (unless the PR is a pure docs/chore change with `[skip-changelog]` in the commit message):
 - Set `id`, `releasedAt` (UTC ISO), `features` (IDs from `changelog/config.json`), `kind` (`added` | `changed` | `fixed` | `removed`), and optional `topic` (reuse the same `topic` when iterating on or removing a previously changed UI/feature so overlapping changes collapse cleanly for returning users).
+- **Consolidate multi-PR / epic features:** When a feature is split across multiple sub-issues or PRs (e.g., an `epic` backfilling 2008–2019 and 2001–2007), reuse the same `topic` **and** update/merge into the existing user-facing entry instead of adding multiple separate `added` cards for the same feature.
 - Write `user` copy for player-visible changes, `dev` copy (with `testSteps` for Chris's QA checklist) for technical/internal changes, or **both** with distinct wording when both audiences care.
 - Optional screenshots go under `public/changelog/<entry-id>/` (1x `.webp` or `.png`) and are referenced in `screenshots: [{ src, caption }]`.
 - Run `pnpm changelog:build && pnpm changelog:check` (or `npm run changelog:build && npm run changelog:check`) before opening the PR.
