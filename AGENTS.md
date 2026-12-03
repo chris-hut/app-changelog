@@ -6,7 +6,7 @@
 <!-- BEGIN shared-workflow -->
 ## Shared workflow (personal projects)
 
-This block is copied from the master at `~/workspace/personal/AGENTS.md`. Edit the master and sync it; don't edit this block in the repo. If the master is missing, this block is the canonical copy. Repo-specific rules live outside this block and win where the two conflict (for example, a repo that commits straight to `main` instead of opening PRs; put `Closes #<N>` in the commit message there).
+This block is copied from the master at `~/workspace/personal/AGENTS.md`. Edit the master and sync it; don't edit this block in the repo. If the master is missing, this block is the canonical copy. Repo-specific rules live outside this block. They decide the repo's checks and commands, and they win elsewhere too in sessions Chris is watching (for example, a repo that commits straight to `main` instead of opening PRs; put `Closes #<N>` in the commit message there). In agent-loop runs (`~/workspace/personal/runner/LOOP.md`), this block wins on process: claims, branches, PRs, merging and takeovers.
 
 ### Issues are the task queue
 - Work comes from GitHub Issues and PRs on this repo. PRs link to issues with `Closes #<N>`.
@@ -104,6 +104,7 @@ When Chris describes work in conversation, turn it into issues: a title in plain
 ### Changelog entries
 In any repo that has `changelog/config.json` (`@chris-hut/app-changelog`), include one JSON entry file per PR under `changelog/entries/<YYYY-MM-DD>-<slug>.json` (unless the PR is a pure docs/chore change with `[skip-changelog]` in the commit message):
 - Set `id`, `releasedAt` (UTC ISO), `features` (IDs from `changelog/config.json`), `kind` (`added` | `changed` | `fixed` | `removed`), and optional `topic` (reuse the same `topic` when iterating on or removing a previously changed UI/feature so overlapping changes collapse cleanly for returning users).
+- **Consolidate multi-PR / epic features:** When a feature is split across multiple sub-issues or PRs (e.g., an `epic` backfilling 2008–2019 and 2001–2007), reuse the same `topic` **and** update/merge into the existing user-facing entry instead of adding multiple separate `added` cards for the same feature.
 - Write `user` copy for player-visible changes, `dev` copy (with `testSteps` for Chris's QA checklist) for technical/internal changes, or **both** with distinct wording when both audiences care.
 - Optional screenshots go under `public/changelog/<entry-id>/` (1x `.webp` or `.png`) and are referenced in `screenshots: [{ src, caption }]`.
 - Run `pnpm changelog:build && pnpm changelog:check` (or `npm run changelog:build && npm run changelog:check`) before opening the PR.
