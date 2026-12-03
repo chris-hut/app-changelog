@@ -11,9 +11,9 @@ This block is copied from the master at `~/workspace/personal/AGENTS.md`. Edit t
 ### Issues are the task queue
 - Work comes from GitHub Issues and PRs on this repo. PRs link to issues with `Closes #<N>`.
 - **Priority order across repos:**
-  1. **Merge or fix open PRs** (Chris asked to merge on the PR or its issue, `CONFLICTING`, labelled `status:ready`, or with a comment/review from Chris after the latest `**Agent:**` comment).
-  2. **Continue existing paused or stalled work** (your own `status:paused` or `status:in-progress` with heartbeat > 30 minutes old; another agent's `status:paused` or `status:in-progress` with heartbeat and branch > 2 hours old; or a `status:needs-user` issue that Chris replied to or relabelled `status:ready`).
-  3. **Pick up new `status:ready` issues** (not `epic`, no open PR linked, unblocked or stackable on an open blocker PR).
+  1. **Land what Chris asked for:** first PRs he asked to merge (on the PR or its issue), then PRs or issues with a comment or review from him after the latest `**Agent:**` comment (on the PR or its linked issue), including `status:needs-user` questions he answered, then PRs he labelled `status:ready`.
+  2. **Finish work in flight:** your own `status:paused` or `status:in-progress` with heartbeat > 30 minutes old; another agent's `status:paused` or `status:in-progress` with heartbeat and branch > 2 hours old; then PRs that conflict with their base but have nothing new from Chris.
+  3. **Start new work:** `status:ready` issues (not `epic`, no open PR linked, unblocked or stackable on an open blocker PR).
 - Run `~/workspace/personal/bin/agent-queue --agent <tool>` (add `--small` on Flash or OpenCode) to inspect the prioritized queue in one command instead of running manual `gh` discovery queries.
 - Status labels, one at a time:
   - `status:ready`: specified well enough to start (also used on PRs or `needs-user` issues when Chris wants an agent to pick them back up).
@@ -62,7 +62,7 @@ Every extra turn re-sends your entire conversation context, and any 5-minute pau
   - When dispatching subagents: in **Claude**, pass `model: "sonnet"` to worker subagents; in **Codex**, pass `timeout_ms: 300000` (never `10000`) to `wait_agent`; in **Antigravity**, end your turn without `schedule` timers so the subagent's reply wakes you automatically.
 
 ### Fixing open PRs (conflicts & comments)
-Any agent may fix an open PR that conflicts with its base (`mergeable` is `CONFLICTING`), is labelled `status:ready`, or has a comment/review from Chris after the latest `**Agent:**` comment, unless the PR is labelled `status:in-progress` with a heartbeat under 30 minutes old. (Chris can trigger PR follow-ups either by commenting on the PR or by adding the `status:ready` label.)
+Any agent may fix an open PR that conflicts with its base (`mergeable` is `CONFLICTING`), is labelled `status:ready`, or has a comment/review from Chris after the latest `**Agent:**` comment on the PR or its linked issue, unless the PR is labelled `status:in-progress` with a heartbeat under 30 minutes old. (Chris can trigger PR follow-ups by commenting on the PR or its issue, or by adding the `status:ready` label.) Read his comments in both places before you start, and post your `**Agent:**` update on the PR.
 1. Claim the PR itself the same way as an issue: remove `status:ready` / `status:review`, add `status:in-progress` and your `agent:*` label, post the `**Agent:**` claim comment on the PR, wait 20 seconds and re-check.
 2. In a worktree of the PR branch, merge the base branch in (`git merge origin/<base>`; never rebase or force-push a PR branch). Resolve each conflict by keeping the intent of both sides; read the linked issue if unsure. If addressing a comment from Chris, make the requested change without weakening tests.
 3. Run a full QA round again, as the repo's rules require for a new PR (tests, typecheck, build, and fresh screenshots when the conflict or changes touched UI).
