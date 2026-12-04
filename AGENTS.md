@@ -44,6 +44,7 @@ Larger work is split into sub-issues, with order set by GitHub's "blocked by" re
 ### Keeping progress recoverable
 Your session can end at any moment (usage limit, crash, timeout), and nothing in it survives. Only what is pushed and written on GitHub does.
 - **Work from fresh worktrees only:** Never read `<repo>/AGENTS.md` from the primary checkout on disk before creating a worktree (primary checkouts may hold older commits or local WIP). Create your worktree under `<repo>/.worktrees/<slug>` from `origin/main` (or the target branch) first, then read only the repo-specific section after `<!-- END shared-workflow -->` (`sed -n '/END shared-workflow/,$p' <worktree>/AGENTS.md`).
+- **Push to your own branch by name:** create new branches with `git worktree add --no-track -b <branch> <path> origin/main` and push with `git push -u origin HEAD:<branch>`. Chris's git uses `push.default=upstream`, so a branch that tracks `origin/main` pushes straight to `main` on a plain `git push`.
 - **Checkpoint** after every meaningful step and at least every 15 minutes: commit and push your branch (WIP commits are fine), then edit your claim comment's Heartbeat, Done and Next.
 - **Write Done and Next as a handoff** for an agent that has never seen this work: what is finished, the next concrete step, files touched, commands that matter, and anything surprising (a failing test, a decision you made, a dead end).
 - **Stopping early on purpose:** push, set `status:paused`, and update Done and Next.
