@@ -1,6 +1,6 @@
 {
   "name": "@chris-hut/app-changelog",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared headless built-in changelog engine, React hooks, and CLI for personal web apps.",
   "type": "module",
   "license": "MIT",
