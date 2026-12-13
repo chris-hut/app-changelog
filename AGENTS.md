@@ -75,12 +75,12 @@ For Dependabot PRs, comment `@dependabot rebase` instead of merging by hand.
 ### Merging when Chris asks
 Agents never merge on their own. When Chris comments "Merge", "merge it", "ship it", "LGTM, merge" or similar on a PR **or on the issue it closes**, the next loop merges that PR. The same steps apply when Chris says "merge #N" in a chat session. In every case:
 - Fix conflicts on the PR branch: merge `origin/<base>` into it and push it to the PR.
-- Then merge with `gh pr merge` so GitHub records the merge and closes the linked issues.
+- Then merge with `gh pr merge` in the same session so GitHub records the merge and closes the linked issues. Fixing conflicts is not the end of the request: don't stop at `status:review` and wait for a second "Merge".
 - Never merge locally into `main`, cherry-pick onto `main`, or push `main`. A PR merged that way stays open, and its issues stay open. `bin/agent-queue` lists it first as `P1 PR-MERGE`. A comment like "fix X, then merge" means: do X under "Fixing open PRs", then merge in the same session.
 1. Claim the PR as in "Fixing open PRs" and put `Next: merge (requested by Chris on <PR|issue #N>)` in the claim so a resuming agent knows.
 2. If the PR is `CONFLICTING` or Chris asked for changes, fix it first (steps 2–4 of "Fixing open PRs", including the full QA round).
 3. Merge the PR through GitHub, never by pushing a branch into `main`, so `Closes #<N>` closes the issues: `gh pr merge <N> --squash` (use `--merge` or `--rebase` only if the repo's rules or settings require it). Never pass `--admin` and never bypass branch protection.
-4. Stacked PRs: closing keywords work only when the PR targets the default branch. If the base PR is already merged, retarget first (`gh pr edit <N> --base main`, merge `origin/main` in, push). If the base PR is still open, merge it first only if Chris asked for that one too; otherwise stop and ask.
+4. Stacked PRs: closing keywords work only when the PR targets the default branch. If the base PR is already merged, retarget first (`gh pr edit <N> --base main`, merge `origin/main` in, push). If the base PR is still open, a "Merge" on the child covers its open parents too: merge the parents first (bottom of the stack up, each through these same steps), then the child.
 5. Check that each linked issue closed (`gh issue view <N> --json state`). Close any that did not with `gh issue close <N> --comment "**Agent:** <name> Closed by #<PR>"`. Close a parent `epic` if this was its last open sub-issue.
 6. Mark your claim comment `**Status:** DONE` with the merge commit. Leave the PR's labels alone (a merged PR leaves the queue), and remove `status:review`/`agent:*` from the closed issues.
 
