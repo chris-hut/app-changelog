@@ -61,6 +61,7 @@ Every extra turn re-sends your entire conversation context, and any 5-minute pau
 - **Never background-and-poll commands or subagents:**
   - Run tests, builds, and QA commands synchronously with a 3–5 minute timeout. Never background a command and poll it with `sleep` / `tail` / `kill -0` loops.
   - When dispatching subagents: in **Claude**, pass `model: "sonnet"` to worker subagents; in **Codex**, pass `timeout_ms: 300000` (never `10000`) to `wait_agent`; in **Antigravity**, end your turn without `schedule` timers so the subagent's reply wakes you automatically.
+- **Kill only the PIDs you started:** save `$!` when you launch a dev server, Storybook or headless Chrome, and stop it with `kill <PID>`. Never use `pkill`, `killall`, `kill $(pgrep …)` or `pgrep | xargs kill`: patterns match other agents' processes and Chris's apps (a `pkill -f "x"` once killed every app on the machine). Claude sessions have a hook that blocks them.
 
 ### Fixing open PRs (conflicts & comments)
 Any agent may fix an open PR that conflicts with its base (`mergeable` is `CONFLICTING`), is labelled `status:ready`, or has a comment/review from Chris after the latest `**Agent:**` comment on the PR or its linked issue, unless the PR is labelled `status:in-progress` with a heartbeat under 30 minutes old. (Chris can trigger PR follow-ups by commenting on the PR or its issue, or by adding the `status:ready` label.) Read his comments in both places before you start, and post your `**Agent:**` update on the PR.
