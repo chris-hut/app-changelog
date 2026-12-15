@@ -104,12 +104,15 @@ Screenshots from Chris are on the issue. Read them before you start.
 When Chris describes work in conversation, turn it into issues: a title in plain words, the goal, acceptance criteria as a checklist, and any screenshots he gave (attached with `gh issue create --attach` / `gh issue edit --attach`, so they show inline). Label it `status:ready` only when an agent could start without asking a question; otherwise leave it without a status label and list the open questions in the issue. Add `size:small` when it touches one or two files and a smaller model could do it from the issue alone. Split anything bigger than one PR into an `epic` parent with sub-issues (`gh api repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child id>`), and record order with "blocked by" (`gh api repos/<owner>/<repo>/issues/<N>/dependencies/blocked_by -F issue_id=<blocker id>`; ids come from `gh api repos/<owner>/<repo>/issues/<N> --jq .id`) plus a `Depends on #<N>` line. Add the issue to the "Personal agents" project (`gh issue create --project "Personal agents"`).
 
 ### Changelog entries
-In any repo that has `changelog/config.json` (`@chris-hut/app-changelog`), include one JSON entry file per PR under `changelog/entries/<YYYY-MM-DD>-<slug>.json` (unless the PR is a pure docs/chore change with `[skip-changelog]` in the commit message):
-- Set `id`, `releasedAt` (UTC ISO), `features` (IDs from `changelog/config.json`), `kind` (`added` | `changed` | `fixed` | `removed`), and optional `topic` (reuse the same `topic` when iterating on or removing a previously changed UI/feature so overlapping changes collapse cleanly for returning users).
-- **Consolidate multi-PR / epic features:** When a feature is split across multiple sub-issues or PRs (e.g., an `epic` backfilling 2008–2019 and 2001–2007), reuse the same `topic` **and** update/merge into the existing user-facing entry instead of adding multiple separate `added` cards for the same feature.
-- Write `user` copy for player-visible changes, `dev` copy (with `testSteps` for Chris's QA checklist) for technical/internal changes, or **both** with distinct wording when both audiences care.
-- Optional screenshots go under `public/changelog/<entry-id>/` (1x `.webp` or `.png`) and are referenced in `screenshots: [{ src, caption }]`.
-- Run `pnpm changelog:build && pnpm changelog:check` (or `npm run changelog:build && npm run changelog:check`) before opening the PR.
+The per-PR changelog (`@chris-hut/app-changelog`, `changelog/entries/`) is being retired (party-game #1608). Release notes will come from each PR's description, summarised once a day.
+- **Don't add new `changelog/entries/*.json` files.** A missed entry is fine. Instead, write one player-facing line under `## Release note` in the PR body, or `none` for refactors, tests, CI and chores.
+- **Never commit `src/generated/changelog.json`.** It is gitignored and built by `postinstall` and `build`. If merging `origin/main` reports it as a conflict (deleted on main, changed on your branch), resolve with `git rm src/generated/changelog.json`.
+
+### UI, Motion & Game Feel
+For UI/game work in React/Next apps, prefer polished, responsive motion over static DOM swaps:
+- Use the `shadcn` MCP (with `@magicui` / `@aceternity` registries when configured in `components.json`) and `inspicado` MCP (for visual references) instead of hand-rolling complex UI primitives from scratch.
+- Use `motion/react` spring physics and `layoutId` shared-element morphs for interactive cards, lists, and modals, and the native View Transitions API for full-screen/route transitions.
+- Respect `prefers-reduced-motion` and keep animations on compositor properties (`transform`, `opacity`).
 
 ### Finishing
 These rules change while you work, so your branch's `AGENTS.md` may be out of date. Before you open the PR, bring `origin/main` into your branch (merge, or rebase where the repo's rules say so) and re-read the Screenshots and Finishing sections from the merged `AGENTS.md`; follow that version.
