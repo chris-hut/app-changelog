@@ -54,6 +54,7 @@ Your session can end at any moment (usage limit, crash, timeout), and nothing in
 ### Context and token discipline
 Every extra turn re-sends your entire conversation context, and any 5-minute pause expires the prompt cache. Keep turns and tool outputs lean:
 - **Use native file tools, never shell text-mangling:** Read, search, and edit code with your native tools (`Read`/`Edit`/`Write`/`Grep` in Claude, `apply_patch` in Codex, `read_file`/`edit_file`/`grep_search` in Antigravity). Never run `sed -i`, `perl -pi`, `cat >`, or inline `python3 - <<EOF` in `Bash` to edit source files, and never `cat` full `AGENTS.md` / `AGENT_LOOP.md` files into stdout.
+- **Run test commands with `TMPDIR=/tmp`** (for example `TMPDIR=/tmp pnpm test`). On Chris's machine `tsx` can hang under an agent's default temp directory.
 - **Target-first testing while iterating; full gate strictly once:**
   - While iterating, run **only the 1–2 test files you touched** (e.g. `npx tsx --test tests/<file>.test.ts` or `pnpm test <file>`). Do not run the full test suite, `next build`, or `test-storybook` mid-iteration.
   - Run the repo's full required gate (`typecheck`, full `test`, `build`, etc.) **strictly once** on your final commit right before opening or updating the PR.
